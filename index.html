@@ -2,23 +2,24 @@
 <html lang="en">
 
 <head>
-  <title>Rep-Tile 3D Model</title>
+  <title>Interactive 3D Model of a Rep-Tile | Florian Geissler</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive 3D model of a Rep-Tile, viewable in your browser.">
-  <meta name="keywords" content="3d rep-tile, 3d model">
+  <link rel="canonical" href="https://floriangeissler.github.io/rep-tiles/">
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+  <meta name="description" content="Explore a single rep-tile and a cube assembled from eight copies, based on the construction in Rep-Tiles by Blair, Cahn, Kjuchukova and Schwartz.">
   <meta name="author" content="Florian Geissler">
 
-  <meta property="og:title" content="Rep-Tile 3D Model">
-  <meta property="og:description" content="An interactive 3D model of a Rep-Tile, viewable in your browser.">
+  <meta property="og:title" content="Interactive 3D Model of a Rep-Tile | Florian Geissler">
+  <meta property="og:description" content="Explore a single rep-tile and a cube assembled from eight copies, based on the construction in Rep-Tiles by Blair, Cahn, Kjuchukova and Schwartz.">
   <meta property="og:image" content="https://floriangeissler.github.io/rep-tiles/models/rep-tile_1_cube.png">
   <meta property="og:url" content="https://floriangeissler.github.io/rep-tiles/">
 
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 
 <body>
-  <div id="consent-container">
+  <div id="consent-container" data-nosnippet>
     <div class="consent" id="consent-text">
       This site uses Google's &lt;model&#8209;viewer&gt; component to display the 3D model. Selecting 
       <em>Enable Interactive 3D Viewer</em> loads the necessary third-party resources from 
@@ -30,35 +31,39 @@
   </div>
 
   <div id="viewer-container">
-    <img id="model-placeholder" src="" alt="A static preview image of the 3D Rep-Tile model.">
-    <model-viewer id="main-model-viewer" src="" ar ar-modes="webxr scene-viewer quick-look" camera-controls
-      tone-mapping="neutral" poster="" shadow-intensity="0.28" camera-orbit="45deg 130deg 100m" field-of-view="10deg"
-      style="display: none;"></model-viewer>
+    <img id="model-placeholder" src="./models/rep-tile_1.png" alt="A single three-dimensional rep-tile">
+    <model-viewer id="main-model-viewer" loading="eager" ar ar-modes="webxr scene-viewer quick-look" camera-controls
+      tone-mapping="neutral" shadow-intensity="0.28" camera-orbit="45deg 130deg 100m" field-of-view="10deg" hidden></model-viewer>
   </div>
 
   <div id="model-thumbnails">
-    <img id="thumb-single" class="model-thumb" src="./models/rep-tile_1.png" alt="Single Rep-Tile Preview" />
-    <img id="thumb-cube" class="model-thumb" src="./models/rep-tile_1_cube.png" alt="Rep-Tile Cube Preview" />
+    <button type="button" id="thumb-single" class="model-thumb" aria-pressed="true" aria-label="Show a single rep-tile">
+      <img src="./models/rep-tile_1.png" alt="">
+    </button>
+    <button type="button" id="thumb-cube" class="model-thumb" aria-pressed="false" aria-label="Show the cube assembled from eight rep-tiles">
+      <img src="./models/rep-tile_1_cube.png" alt="">
+    </button>
     <div class="fullscreen-container">
-      <button id="fullscreen-btn" aria-label="Enter fullscreen mode">Fullscreen</button>
-      <div id="desktop-controls-info" style="display: none;">
+      <button id="fullscreen-btn" hidden aria-label="Enter fullscreen mode">Fullscreen</button>
+      <div id="desktop-controls-info" hidden>
         <b>Drag</b> to rotate, <b>Shift + Drag</b> to move, <b>Scroll</b> to zoom.
       </div>
-      <div id="mobile-controls-info" style="display: none;">
+      <div id="mobile-controls-info" hidden>
         Use one finger to rotate, two fingers to move, and pinch to zoom.
       </div>
     </div>
   </div>
 
-  <script src="./scripts.js?v=3"></script>
+  <script src="./scripts.js?v=4"></script>
 
   <footer>
-    <p>Interactive <a href="https://github.com/floriangeissler/rep-tiles">3D Model</a>
-      of a <a href="https://arxiv.org/abs/2412.19986" target="_blank" rel="noopener">Rep&#8209;Tile</a>
+    <div class="credit">
+      <h1>Interactive <a href="https://github.com/floriangeissler/rep-tiles">3D Model</a>
+      of a <a href="https://arxiv.org/abs/2412.19986" target="_blank" rel="noopener">Rep&#8209;Tile</a></h1>
       via <a href="https://modelviewer.dev/" target="_blank" rel="noopener">&lt;model&#8209;viewer&gt;</a>.
-      &copy;&nbsp;2025&nbsp;<a href="https://floriangeissler.github.io" target="_blank"
+      &copy;&nbsp;2025&nbsp;<a href="https://floriangeissler.com/" target="_blank"
         rel="noopener">Florian&nbsp;Geissler</a>
-    </p>
+    </div>
   </footer>
 </body>
 
