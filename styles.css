@@ -5,8 +5,6 @@
   --color-primary-hover: #2563eb;
   --color-white: #fff;
   --color-grey-light: #ccc;
-  --color-grey-medium: #aaa;
-  --color-grey-dark: #666;
   --color-consent-bg: #fffbe6;
   --color-consent-border: #ffe58f;
   --color-shadow: rgba(23, 78, 166, 0.10);
@@ -19,7 +17,7 @@ body {
   margin: 0;
   font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   background: var(--color-background);
-  color: var(--color-grey-dark);
+  color: var(--color-text);
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -89,7 +87,6 @@ a:hover {
   display: grid;
   place-items: center;
   margin: 1em auto;
-  /* Prevent scrolling while allowing model viewer touch interactions */
   touch-action: pan-x pan-y pinch-zoom;
 }
 
@@ -99,8 +96,6 @@ a:hover {
 
 #model-placeholder {
   display: block;
-  opacity: 1;
-  transition: opacity 1s ease;
   width: 40vh;
   max-width: 90vw;
 }
@@ -113,11 +108,27 @@ model-viewer {
   border-radius: var(--border-radius);
   opacity: 0;
   transition: opacity 1s ease;
-  /* Ensure model-viewer handles its own touch events */
+  pointer-events: none;
   touch-action: manipulation;
 }
 
+model-viewer[hidden] {
+  display: none;
+}
+
+.model-active model-viewer {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.model-active #model-placeholder {
+  display: none;
+}
+
 #model-thumbnails {
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  max-width: 100%;
   display: flex;
   gap: 1em;
   justify-content: center;
@@ -126,6 +137,9 @@ model-viewer {
 }
 
 .model-thumb {
+  box-sizing: content-box;
+  padding: 0;
+  background: transparent;
   width: 80px;
   cursor: pointer;
   border: 2px solid var(--color-grey-light);
@@ -133,7 +147,13 @@ model-viewer {
   transition: border-color 0.2s ease-in-out, width 0.3s ease-in-out;
 }
 
-.model-thumb.selected {
+.model-thumb img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.model-thumb[aria-pressed="true"] {
   border-color: var(--color-primary);
 }
 
@@ -158,7 +178,6 @@ model-viewer {
   border: 1px solid var(--color-primary);
   border-radius: 6px;
   cursor: pointer;
-  display: none;
   align-items: center;
   transition: background 0.2s, border 0.2s;
 }
@@ -181,17 +200,23 @@ model-viewer {
 #desktop-controls-info,
 #mobile-controls-info {
   font-size: 0.8em;
-  color: var(--color-grey-dark);
+  color: var(--color-text);
 }
 
 footer {
   max-width: 90vw;
   text-align: center;
-  margin: 0.1em auto 0;
+  margin: auto auto 0;
   padding: 0.1em 0 max(1em, env(safe-area-inset-bottom));
-  margin-top: auto;
 }
 
-footer p {
+.credit {
   font-size: 0.75em;
+  margin: 1em 0;
+}
+
+.credit h1 {
+  display: inline;
+  font: inherit;
+  margin: 0;
 }

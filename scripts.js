@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   const config = {
     models: {
-      single: { glb: './models/rep-tile_1.glb', poster: './models/rep-tile_1.png' },
-      cube: { glb: './models/rep-tile_1_cube.glb', poster: './models/rep-tile_1_cube.png' },
+      single: { glb: './models/rep-tile_1.glb', poster: './models/rep-tile_1.png', alt: 'A single three-dimensional rep-tile' },
+      cube: { glb: './models/rep-tile_1_cube.glb', poster: './models/rep-tile_1_cube.png', alt: 'A cube assembled from eight rep-tiles' },
     },
     viewerScript: 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js'
   };
@@ -20,106 +20,92 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileControlsInfo: document.getElementById('mobile-controls-info'),
   };
 
-  // Switch between single tile and cube models
-  const selectModel = (type) => {
-    const isSingle = type === 'single';
-    const selectedModel = isSingle ? config.models.single : config.models.cube;
+  let selected = config.models.single;
+  let timeout;
+  let attempt = 0;
+  let importFailures = 0;
 
-    ui.placeholder.src = selectedModel.poster;
-    ui.thumbSingle.classList.toggle('selected', isSingle);
-    ui.thumbCube.classList.toggle('selected', !isSingle);
-    ui.modelViewer.src = selectedModel.glb;
-    ui.modelViewer.poster = selectedModel.poster;
+  function selectModel(type) {
+    if (selected === config.models[type]) return;
+    selected = config.models[type];
+    ui.placeholder.src = selected.poster;
+    ui.placeholder.alt = selected.alt;
+    ui.thumbSingle.setAttribute('aria-pressed', String(type === 'single'));
+    ui.thumbCube.setAttribute('aria-pressed', String(type === 'cube'));
+    if (!ui.modelViewer.hidden) {
+      startLoading();
+      showModel();
+    }
+  }
+
+  function showModel() {
+    ui.modelViewer.alt = selected.alt;
+    ui.modelViewer.poster = selected.poster;
+    ui.modelViewer.src = selected.glb;
   }
 
   ui.thumbSingle.addEventListener('click', () => selectModel('single'));
   ui.thumbCube.addEventListener('click', () => selectModel('cube'));
 
-  // Handle user consent and load 3D viewer
-  ui.loadScriptBtn.addEventListener('click', () => {
-    // Add loading state
-    document.body.classList.add('loading');
-    ui.loadScriptBtn.textContent = 'Loading...';
-    ui.loadScriptBtn.disabled = true;
-    
-    ui.consentContainer.style.display = 'none';
-    document.body.classList.add('model-active');
+  function setLoading(loading) {
+    document.body.classList.toggle('loading', loading);
+    ui.thumbSingle.disabled = ui.thumbCube.disabled = loading;
+    ui.loadScriptBtn.disabled = loading;
+  }
 
-    // Prevent page scrolling during model viewer initialization
-    const preventTouchScroll = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
+  function startLoading() {
+    setLoading(true);
+    timeout = setTimeout(restorePreview, 30000);
+  }
 
-    const viewerContainer = document.getElementById('viewer-container');
-    viewerContainer.addEventListener('touchstart', preventTouchScroll, { passive: false });
-    viewerContainer.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  function restorePreview() {
+    clearTimeout(timeout);
+    setLoading(false);
+    document.body.classList.remove('model-active');
+    ui.modelViewer.hidden = true;
+    ui.modelViewer.removeAttribute('src');
+    ui.consentContainer.hidden = false;
+    ui.loadScriptBtn.textContent = 'Viewer unavailable. Try again';
+    ui.fullscreenBtn.hidden = ui.desktopControlsInfo.hidden = ui.mobileControlsInfo.hidden = true;
+  }
 
-    // Dynamically load model-viewer library
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.src = config.viewerScript;
+  const fullscreen = ui.modelViewer.requestFullscreen || ui.modelViewer.webkitRequestFullscreen ||
+    ui.modelViewer.msRequestFullscreen;
+  const desktop = !/Mobi|Android/i.test(navigator.userAgent);
+  if (fullscreen) ui.fullscreenBtn.addEventListener('click', () => fullscreen.call(ui.modelViewer));
 
-    script.onerror = () => {
-      console.error('Failed to load model-viewer script');
-      viewerContainer.removeEventListener('touchstart', preventTouchScroll);
-      viewerContainer.removeEventListener('touchmove', preventTouchScroll);
-      ui.placeholder.style.opacity = '1';
-    };
-
-    script.onload = () => {
-      ui.modelViewer.style.display = 'block';
-
-      // Wait for custom element registration and model loading
-      customElements.whenDefined('model-viewer').then(() => {
-        ui.modelViewer.addEventListener('load', () => {
-          setTimeout(() => {
-            // Re-enable page scrolling
-            viewerContainer.removeEventListener('touchstart', preventTouchScroll);
-            viewerContainer.removeEventListener('touchmove', preventTouchScroll);
-
-            // Remove loading state
-            document.body.classList.remove('loading');
-
-            // Transition from placeholder to 3D model
-            ui.placeholder.style.opacity = '0';
-            ui.modelViewer.style.opacity = '1';
-            setTimeout(() => { ui.placeholder.style.display = 'none'; }, 1000);
-          }, 100);
-        });
-
-        // Fallback if load event doesn't fire
-        setTimeout(() => {
-          if (ui.modelViewer.style.opacity !== '1') {
-            viewerContainer.removeEventListener('touchstart', preventTouchScroll);
-            viewerContainer.removeEventListener('touchmove', preventTouchScroll);
-            ui.placeholder.style.opacity = '0';
-            ui.modelViewer.style.opacity = '1';
-            setTimeout(() => { ui.placeholder.style.display = 'none'; }, 1000);
-          }
-        }, 2000);
-      });
-
-      // Configure UI based on device capabilities
-      const isMobileDevice = () => /Mobi|Android/i.test(navigator.userAgent);
-      const requestFullscreen = ui.modelViewer.requestFullscreen ||
-        ui.modelViewer.webkitRequestFullscreen ||
-        ui.modelViewer.msRequestFullscreen;
-
-      if (!isMobileDevice() && requestFullscreen) {
-        ui.fullscreenBtn.style.display = 'inline-block';
-        ui.desktopControlsInfo.style.display = 'block';
-        ui.fullscreenBtn.addEventListener('click', () => {
-          requestFullscreen.call(ui.modelViewer);
-        });
-      } else {
-        ui.fullscreenBtn.style.display = 'none';
-        ui.mobileControlsInfo.style.display = 'block';
-      }
-    };
-
-    document.body.appendChild(script);
+  ui.modelViewer.addEventListener('error', () => {
+    if (!ui.modelViewer.hidden) restorePreview();
   });
 
-  selectModel('single');
+  ui.modelViewer.addEventListener('load', () => {
+    if (ui.modelViewer.hidden) return;
+    clearTimeout(timeout);
+    setLoading(false);
+    document.body.classList.add('model-active');
+    ui.consentContainer.hidden = true;
+    ui.fullscreenBtn.hidden = !desktop || !fullscreen;
+    ui.desktopControlsInfo.hidden = !desktop;
+    ui.mobileControlsInfo.hidden = desktop;
+  });
+
+  // Keep the preview available until the visitor opts in and the model loads.
+  ui.loadScriptBtn.addEventListener('click', async () => {
+    startLoading();
+    ui.loadScriptBtn.textContent = 'Loading…';
+    const current = ++attempt;
+    try {
+      // A browser can cache a failed module request. Reuse successful imports.
+      const retry = importFailures ? '?retry=' + importFailures : '';
+      await import(config.viewerScript + retry);
+      if (current !== attempt || !ui.loadScriptBtn.disabled) return;
+      ui.modelViewer.hidden = false;
+      showModel();
+    } catch {
+      if (current === attempt) {
+        importFailures++;
+        restorePreview();
+      }
+    }
+  });
 });
