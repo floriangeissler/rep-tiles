@@ -1,19 +1,23 @@
-# 3D Rep-Tile Models
+# Rep-Tiles: 3D solids that tile themselves
 
-This project provides illustrations of a **3-dimensional Rep-Tile** constructed by a procedure described in the 2024 paper [*Rep-Tiles*](https://arxiv.org/abs/2412.19986) by Ryan Blair, Patricia Cahn, Alexandra Kjuchukova, Hannah Schwartz.
+Interactive 3D visualizations by [Florian Geissler](https://floriangeissler.github.io), based on the paper [*Rep-Tiles*](https://arxiv.org/abs/2412.19986) by Ryan Blair, Patricia Cahn, Alexandra Kjuchukova and Hannah Schwartz.
 
-## Interactive 3D Model
+**[Open the visualization](https://floriangeissler.github.io/rep-tiles/)**
 
-An interactive 3D model of a rep-tile is available to view in your browser. The model was created using [Blender](https://www.blender.org/) and is displayed using Google's [\<model-viewer\>](https://modelviewer.dev).
-<br>
-<br>
-### [View the interactive 3D models here](https://floriangeissler.github.io/rep-tiles/)
-<div style="display: flex; gap: 2em;">
-	<a href="https://floriangeissler.github.io/rep-tiles/"><img src="./models/rep-tile_1.png" alt="Single Cube preview" style="width:200px;"></a>
-	<a href="https://floriangeissler.github.io/rep-tiles/"><img src="./models/rep-tile_1_cube.png" alt="Assembled Rep-Tile preview" style="width:200px;"></a>
-</div>
+![The three tiles, and eight copies of each forming a cube](preview.png)
 
+| Tile | Unit cubes | Holes | Copies in the self-tiling | Print file |
+|---|---|---|---|---|
+| Jigsaw | 64,000 | 0 | 512,000 | [jigsaw.stl](print/jigsaw.stl) |
+| Three pegs | 27 | 0 | 216 | [three-pegs.stl](print/three-pegs.stl) |
+| Trefoil | 125 | 1, knotted | 1,000 | [trefoil.stl](print/trefoil.stl) |
+
+The Trefoil was found by computer search.
+
+## 3D printing
+
+Print eight copies of a file to make an 80 mm cube, with supports on. For Jigsaw and Three pegs, make two layers of four and lower one onto the other. The Trefoil copies are linked, so they can't be assembled.
 
 ## License
 
-This code is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
